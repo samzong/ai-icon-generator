@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { hasAccess } from "@/lib/auth";
 import type { Metadata } from "next";
 import { Oxanium, Merriweather, Fira_Code } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
@@ -60,6 +62,7 @@ export default async function LocaleLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
+  const authorized = await hasAccess(await cookies());
   try {
     // Await the params since it's now a Promise in Next.js 15
     const { locale } = await params;
@@ -82,8 +85,8 @@ export default async function LocaleLayout({
               disableTransitionOnChange
             >
               <div className="min-h-screen bg-background">
-                <SiteHeader />
-                <RateLimitStatus />
+                <SiteHeader authorized={authorized} />
+                {authorized && <RateLimitStatus />}
                 <main className="container mx-auto py-6">{children}</main>
               </div>
             </ThemeProvider>
@@ -111,8 +114,8 @@ export default async function LocaleLayout({
                 disableTransitionOnChange
               >
                 <div className="min-h-screen bg-background">
-                  <SiteHeader />
-                  <RateLimitStatus />
+                  <SiteHeader authorized={authorized} />
+                  {authorized && <RateLimitStatus />}
                   <main className="container mx-auto py-6">{children}</main>
                 </div>
               </ThemeProvider>

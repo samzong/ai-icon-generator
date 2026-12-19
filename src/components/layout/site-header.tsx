@@ -10,7 +10,7 @@ import { Github } from "lucide-react"
 import { siteConfig } from "@/config/site"
 import { useTranslations } from 'next-intl'
 
-export function SiteHeader() {
+export function SiteHeader({ authorized }: { authorized: boolean }) {
   const t = useTranslations('siteHeader')
 
   return (
@@ -31,7 +31,7 @@ export function SiteHeader() {
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-between space-x-sm md:justify-end">
-          <ApiConfigDialog />
+          {authorized && <ApiConfigDialog />}
           <Link href={siteConfig.links.github} target="_blank" rel="noopener noreferrer">
             <Button variant="ghost" size="icon" className="mr-1">
               <Github className="h-[1.2rem] w-[1.2rem]" />

@@ -128,6 +128,10 @@ MAX_REQUESTS_PER_HOUR=50                        # optional: hourly rate limit
 MAX_REQUESTS_PER_MINUTE=2                       # optional: per-minute rate limit
 ```
 
+To restrict access, set `AUTH_CODE` to a long, random value in the server environment. Restart the server or redeploy the app. Use HTTPS. If you leave `AUTH_CODE` unset or empty, the generator stays public.
+
+Open the app and enter the access code. The server sets an HttpOnly cookie that expires after 24 hours. If you change the code and restart the server, all users must enter the new code.
+
 ### Automatic Updates
 
 - Push to main branch triggers automatic redeployment

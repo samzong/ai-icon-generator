@@ -91,6 +91,11 @@ export function IconGenerator() {
         // Save status code for error display
         const statusCode = response.status
 
+        if (statusCode === 401) {
+          setError(t('errors.accessRequired'))
+          return
+        }
+
         // Handle rate limit errors
         if (statusCode === 429) {
           setIsRateLimited(true)

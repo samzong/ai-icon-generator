@@ -1,6 +1,9 @@
+import { hasAccess, unauthorized } from "@/lib/auth"
+import type { NextRequest } from "next/server"
 import { NextResponse } from 'next/server'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!await hasAccess(request.cookies)) return unauthorized()
   // 尝试从响应头中获取速率限制信息
   // 这些信息是由中间件添加的
   const rateLimitInfo = {

@@ -1,3 +1,4 @@
+import { hasAccess, unauthorized } from "./lib/auth";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import createIntlMiddleware from 'next-intl/middleware';
@@ -311,10 +312,12 @@ export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
   if (pathname.startsWith("/api")) {
-    if (pathname.startsWith("/api/generate")) {
+    const statusRequest = Boolean(process.env.AUTH_CODE) && pathname === "/api/rate-limit-status" && request.method === "GET";
+    if (pathname.startsWith("/api/generate") || statusRequest) {
+      if (!await hasAccess(request.cookies)) return unauthorized();
       const ip = getClientIP(request);
       const now = Date.now();
-      const isHeadRequest = request.method === "HEAD";
+      const readOnly = request.method === "HEAD" || statusRequest;
       const locale = getLocaleFromPath(request.headers.get('referer') || '/en');
       const messages = await getRateLimitMessages(locale);
 
@@ -325,8 +328,8 @@ export default async function middleware(request: NextRequest) {
       let hourlyRecord = store.hourlyRequests.get(ip);
 
       if (!hourlyRecord || hourlyRecord.timestamp < hourAgo) {
-        hourlyRecord = { count: isHeadRequest ? 0 : 1, timestamp: now };
-      } else if (!isHeadRequest) {
+        hourlyRecord = { count: readOnly ? 0 : 1, timestamp: now };
+      } else if (!readOnly) {
         hourlyRecord.count += 1;
       }
 
@@ -336,14 +339,23 @@ export default async function middleware(request: NextRequest) {
       let minutelyRecord = store.minutelyRequests.get(ip);
 
       if (!minutelyRecord || minutelyRecord.timestamp < minuteAgo) {
-        minutelyRecord = { count: isHeadRequest ? 0 : 1, timestamp: now };
-      } else if (!isHeadRequest) {
+        minutelyRecord = { count: readOnly ? 0 : 1, timestamp: now };
+      } else if (!readOnly) {
         minutelyRecord.count += 1;
       }
 
       store.minutelyRequests.set(ip, minutelyRecord);
 
-      if (isHeadRequest) {
+      if (statusRequest) {
+        return NextResponse.json({
+          hourLimit: String(MAX_REQUESTS_PER_HOUR),
+          minuteLimit: String(MAX_REQUESTS_PER_MINUTE),
+          hourRemaining: String(Math.max(0, MAX_REQUESTS_PER_HOUR - hourlyRecord.count)),
+          minuteRemaining: String(Math.max(0, MAX_REQUESTS_PER_MINUTE - minutelyRecord.count)),
+        }, { headers: { "Cache-Control": "no-store" } });
+      }
+
+      if (readOnly) {
         const response = NextResponse.next();
         response.headers.set(
           "X-RateLimit-Limit-Hour",

@@ -1,16 +1,18 @@
+import { hasAccess, unauthorized } from "@/lib/auth"
+import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 import { generateIcon } from "@/lib/openai"
 import { imageConfig } from "@/config/site"
 
 export const runtime = "edge"
 
-// 添加 HEAD 请求处理，用于获取速率限制信息
-export async function HEAD() {
-  // 只返回头信息，不返回内容
+export async function HEAD(request: NextRequest) {
+  if (!await hasAccess(request.cookies)) return unauthorized()
   return new NextResponse(null, { status: 200 })
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  if (!await hasAccess(request.cookies)) return unauthorized()
   try {
     const body = await request.json()
 
