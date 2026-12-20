@@ -1,3 +1,5 @@
+import { hasAccess, unauthorized } from "@/lib/auth"
+import type { NextRequest } from "next/server"
 import { NextResponse } from 'next/server'
 
 async function handleProxyRequest(url: string): Promise<NextResponse> {
@@ -47,7 +49,7 @@ async function handleProxyRequest(url: string): Promise<NextResponse> {
     const headers = new Headers()
     headers.set('Content-Type', blob.type)
     headers.set('Content-Length', blob.size.toString())
-    headers.set('Cache-Control', 'public, max-age=3600')
+    headers.set('Cache-Control', process.env.AUTH_CODE ? 'private, no-store' : 'public, max-age=3600')
     headers.set('Access-Control-Allow-Origin', '*')
 
     return new NextResponse(blob, { headers, status: 200 })
@@ -57,7 +59,8 @@ async function handleProxyRequest(url: string): Promise<NextResponse> {
   }
 }
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
+  if (!await hasAccess(request.cookies)) return unauthorized()
   try {
     const { searchParams } = new URL(request.url)
     const url = searchParams.get('url')
@@ -75,7 +78,8 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  if (!await hasAccess(request.cookies)) return unauthorized()
   try {
     const body = await request.json()
     const { url } = body

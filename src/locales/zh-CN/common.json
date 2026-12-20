@@ -1,5 +1,8 @@
 {
   "page": {
+    "accessCode": "访问码",
+    "invalidCode": "访问码错误，请重试。",
+    "continue": "继续",
     "title": "AI 图标生成器",
     "subtitle": "使用 AI 生成专业的图标设计，支持多种风格和格式"
   },
@@ -166,6 +169,7 @@
   "iconGenerator": {
     "errors": {
       "generateFailed": "生成图标时出错，请稍后重试",
+      "accessRequired": "请刷新页面，重新输入访问码。",
       "requestFailed": "请求失败",
       "requestLimited": "请求受限",
       "rateLimitHourly": "每小时",

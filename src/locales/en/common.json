@@ -1,5 +1,8 @@
 {
   "page": {
+    "accessCode": "Access code",
+    "invalidCode": "Incorrect access code. Try again.",
+    "continue": "Continue",
     "title": "AI Icon Generator",
     "subtitle": "Generate professional icon designs using AI, supporting multiple styles and formats"
   },
@@ -166,6 +169,7 @@
   "iconGenerator": {
     "errors": {
       "generateFailed": "Failed to generate icon, please try again later",
+      "accessRequired": "Reload the page and enter the access code again.",
       "requestFailed": "Request failed",
       "requestLimited": "Request Limited",
       "rateLimitHourly": "hourly",
